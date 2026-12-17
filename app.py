@@ -40,11 +40,28 @@ html, body, .stApp, [data-testid="stAppViewContainer"]{
     color:var(--ink);
     font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
-[data-testid="stHeader"]{ background:transparent !important; height:0 !important; }
+[data-testid="stHeader"]{ background:transparent !important; }
 footer{ display:none !important; }
 
+/* tombol buka/tutup sidebar tetap terlihat & bisa diklik */
+[data-testid="stExpandSidebarButton"]{
+    background:#fff !important;
+    border:1px solid var(--border) !important;
+    border-radius:10px !important;
+    box-shadow:var(--shadow-sm) !important;
+    width:36px !important;
+    height:36px !important;
+}
+[data-testid="stExpandSidebarButton"]:hover{ background:#EEF2FF !important; }
+[data-testid="stExpandSidebarButton"] *{ color:var(--primary) !important; }
+[data-testid="stSidebarCollapseButton"] button{
+    background:rgba(255,255,255,.08) !important;
+    border-radius:9px !important;
+}
+[data-testid="stSidebarCollapseButton"] button *{ color:#E0E7FF !important; }
+
 .block-container{
-    padding-top:1.6rem !important;
+    padding-top:4.2rem !important;
     padding-bottom:4rem !important;
     max-width:1150px;
 }
@@ -229,31 +246,42 @@ footer{ display:none !important; }
     font-weight:700;
 }
 
-/* ============ EXPANDER (kartu kategori) ============ */
-[data-testid="stExpander"]{
+/* ============ KATEGORI (kartu lipat) ============ */
+[data-testid="stVerticalBlock"][class*="st-key-cat_card_"]{
+    background:var(--surface) !important;
     border:1px solid var(--border) !important;
     border-radius:16px !important;
-    background:var(--surface) !important;
     box-shadow:var(--shadow) !important;
+    padding:.4rem .55rem !important;
     margin-bottom:1rem;
-    overflow:hidden;
+    gap:.35rem !important;
 }
-[data-testid="stExpander"] summary{
-    background:#FAFBFF !important;
+[data-testid="stVerticalBlock"][class*="st-key-cat_card_"] [data-testid="stButton"] button{
+    background:transparent !important;
     color:var(--ink) !important;
+    border:none !important;
+    box-shadow:none !important;
+    border-radius:10px !important;
     font-weight:600 !important;
-    text-transform:none;
-    letter-spacing:normal;
-    font-size:.9rem;
-    padding:.8rem 1rem !important;
-    border-radius:0 !important;
+    font-size:.9rem !important;
+    text-transform:none !important;
+    letter-spacing:normal !important;
+    padding:.55rem .6rem !important;
+    justify-content:flex-start !important;
+    transition:background-color .12s ease, color .12s ease;
 }
-[data-testid="stExpander"] summary:hover{
+[data-testid="stVerticalBlock"][class*="st-key-cat_card_"] [data-testid="stButton"] button:hover{
     background:#EEF2FF !important;
     color:var(--primary) !important;
+    transform:none !important;
+    filter:none !important;
 }
-[data-testid="stExpander"] summary *{ color:inherit !important; }
-[data-testid="stExpander"] [data-testid="stExpanderDetails"]{ padding:.85rem 1rem !important; }
+[data-testid="stVerticalBlock"][class*="st-key-cat_card_"] [data-testid="stButton"] button:active{
+    transform:none !important;
+}
+[data-testid="stVerticalBlock"][class*="st-key-cat_card_"] [data-testid="stButton"] button > div{
+    width:100%;
+}
 
 .cat-count{
     font-size:.76rem;
@@ -557,17 +585,34 @@ gejala_terpilih = []
 kategori_list = list(kategori_gejala.items())
 col_a, col_b = st.columns(2)
 
+# epoch dinaikkan saat Reset -> semua checkbox dapat key baru & di-mount ulang (unchecked)
+reset_epoch = st.session_state.get("reset_epoch", 0)
+
+def toggle_kategori(open_key):
+    st.session_state[open_key] = not st.session_state.get(open_key, False)
+
+
 for i, (nama_kat, gejala_dict) in enumerate(kategori_list):
     nama_tampil = nama_kategori_bersih(nama_kat)
-    # label expander harus stabil; jumlah terpilih ditampilkan di dalam body
-    sudah = sum(1 for k in gejala_dict if st.session_state.get(k, False))
+    # label tombol harus stabil; jumlah terpilih ditampilkan di dalam body
+    sudah = sum(1 for k in gejala_dict if st.session_state.get(f"{k}_{reset_epoch}", False))
+    open_key = f"open_cat_{i}"
+    is_open = st.session_state.get(open_key, False)
     with (col_a if i % 2 == 0 else col_b):
-        with st.expander(nama_tampil, expanded=False, key=f"cat_{i}", on_change="rerun"):
-            if sudah:
-                st.markdown(f'<div class="cat-count">{sudah} gejala dipilih</div>', unsafe_allow_html=True)
-            for kode, deskripsi in gejala_dict.items():
-                if st.checkbox(deskripsi, key=kode):
-                    gejala_terpilih.append(kode)
+        with st.container(border=True, key=f"cat_card_{i}"):
+            st.button(
+                f"{'▾' if is_open else '▸'}  {nama_tampil}",
+                key=f"cat_toggle_{i}",
+                use_container_width=True,
+                on_click=toggle_kategori,
+                args=(open_key,),
+            )
+            if is_open:
+                if sudah:
+                    st.markdown(f'<div class="cat-count">{sudah} gejala dipilih</div>', unsafe_allow_html=True)
+                for kode, deskripsi in gejala_dict.items():
+                    if st.checkbox(deskripsi, key=f"{kode}_{reset_epoch}"):
+                        gejala_terpilih.append(kode)
 
 # ======================================================
 # STATUS + AKSI
@@ -587,9 +632,11 @@ semua_kode_gejala = [k for kat in kategori_gejala.values() for k in kat]
 
 
 def reset_pilihan():
-    # dijalankan sebagai callback: sebelum script rerun & sebelum checkbox dibuat ulang
+    # dijalankan sebagai callback: naikkan epoch agar checkbox lama ditinggalkan
+    lama = st.session_state.get("reset_epoch", 0)
+    st.session_state["reset_epoch"] = lama + 1
     for kode in semua_kode_gejala:
-        st.session_state.pop(kode, None)
+        st.session_state.pop(f"{kode}_{lama}", None)
 
 
 with col_btn:

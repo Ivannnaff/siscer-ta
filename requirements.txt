@@ -1,1 +1,1 @@
-streamlit>=1.28.0
+streamlit>=1.50.0,<1.59.0
