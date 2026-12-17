@@ -8,8 +8,7 @@ import streamlit as st
 from engine.forward_chaining import diagnosa, get_gejala_by_kategori
 
 st.set_page_config(
-    page_title="SISCER — Diagnosis Kerusakan Laptop",
-    page_icon="💻",
+    page_title="Diagnosis Kerusakan Laptop",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -592,12 +591,19 @@ with col_status:
     else:
         st.markdown(f'<div class="status-strip status-ready">{n} gejala dipilih — siap didiagnosis.</div>', unsafe_allow_html=True)
 
+semua_kode_gejala = [k for kat in kategori_gejala.values() for k in kat]
+
+
+def reset_pilihan():
+    # dijalankan sebagai callback: sebelum script rerun & sebelum checkbox dibuat ulang
+    for kode in semua_kode_gejala:
+        st.session_state.pop(kode, None)
+
+
 with col_btn:
     tombol = st.button("Jalankan Diagnosis →", type="primary", use_container_width=True, disabled=(n < 2))
-    if n > 0 and st.button("Reset", key="reset_btn", use_container_width=True):
-        for kode in [k for kat in kategori_gejala.values() for k in kat]:
-            st.session_state.pop(kode, None)
-        st.rerun()
+    if n > 0:
+        st.button("Reset", key="reset_btn", use_container_width=True, on_click=reset_pilihan)
 
 # ======================================================
 # HASIL
