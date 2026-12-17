@@ -79,6 +79,8 @@ siscer/
 
 **Prasyarat:** Python 3.9+ dan pip.
 
+> Sudah pernah clone/install sebelumnya? Jalankan `git pull`, lalu `pip install --upgrade -r requirements.txt` agar Streamlit ter-update (minimal 1.50).
+
 ```bash
 # 1. (Opsional) buat virtual environment
 python -m venv .venv
