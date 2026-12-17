@@ -6,7 +6,7 @@ Dibangun dengan **Python** dan **Streamlit**, basis pengetahuan berisi **12 jeni
 
 ---
 
-## ✨ Fitur
+## Fitur
 
 - **Diagnosis forward chaining** dari gejala yang dipilih pengguna
 - **10 kategori gejala** dalam kartu yang bisa dibuka-tutup (state tiap kategori tetap tersimpan saat memilih)
@@ -19,7 +19,7 @@ Dibangun dengan **Python** dan **Streamlit**, basis pengetahuan berisi **12 jeni
 
 ---
 
-## 🧠 Metode Inferensi
+## Metode Inferensi
 
 Forward Chaining mencocokkan gejala pengguna dengan aturan tiap kerusakan:
 
@@ -37,7 +37,7 @@ Hasil diurutkan dari `confidence` tertinggi.
 
 ---
 
-## 📚 Basis Pengetahuan
+## Basis Pengetahuan
 
 | Kode | Kerusakan | Gejala Required | Gejala Pendukung | Urgensi |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Daftar lengkap deskripsi gejala ada di [`data/knowledge_base.py`](data/knowledge
 
 ---
 
-## 🗂️ Struktur Proyek
+## Struktur Proyek
 
 ```
 siscer/
@@ -75,7 +75,7 @@ siscer/
 
 ---
 
-## 🚀 Menjalankan Aplikasi
+## Menjalankan Aplikasi
 
 **Prasyarat:** Python 3.9+ dan pip.
 
@@ -99,7 +99,7 @@ Aplikasi akan terbuka di browser pada `http://localhost:8501`.
 
 ---
 
-## 🖱️ Cara Penggunaan
+## Cara Penggunaan
 
 1. Buka salah satu kategori gejala lalu centang gejala yang dialami laptop.
 2. Pilih minimal **2 gejala** (boleh dari kategori yang sama atau berbeda).
@@ -121,6 +121,6 @@ Pilihan lintas kategori juga didukung, misalnya menambahkan `G17`, `G18` (Storag
 
 ---
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 Hasil diagnosis bersifat **referensi** berdasarkan basis pengetahuan yang telah disusun dan tidak menggantikan pemeriksaan langsung oleh teknisi profesional.
