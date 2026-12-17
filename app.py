@@ -4,6 +4,8 @@
 # UI: Modern clean colorful (rounded, soft shadow, indigo accent)
 # ============================================================
 
+import re
+
 import streamlit as st
 from engine.forward_chaining import diagnosa, get_gejala_by_kategori
 
@@ -547,26 +549,16 @@ st.markdown('<div class="section-title"><span class="tag">01</span> Pilih Gejala
 
 kategori_gejala = get_gejala_by_kategori()
 
-# Nama kategori tanpa emoji
-NAMA_BERSIH = {
-    "⚡ Daya & Baterai":        "Daya & Baterai",
-    "🖥️ Performa & Sistem":    "Performa & Sistem",
-    "💾 Storage / Penyimpanan": "Storage / Penyimpanan",
-    "🖼️ Layar / Display":      "Layar / Display",
-    "🎮 GPU / Grafis":          "GPU / Grafis",
-    "🧠 RAM / Memori":          "RAM / Memori",
-    "⌨️ Keyboard":              "Keyboard",
-    "🖱️ Touchpad":             "Touchpad",
-    "📶 WiFi / Jaringan":       "WiFi / Jaringan",
-    "🔊 Speaker / Audio":       "Speaker / Audio",
-}
+def nama_kategori_bersih(nama: str) -> str:
+    # buang emoji / simbol non-teks dari nama kategori
+    return re.sub(r"[^\w\s&/()-]", "", nama).strip()
 
 gejala_terpilih = []
 kategori_list = list(kategori_gejala.items())
 col_a, col_b = st.columns(2)
 
 for i, (nama_kat, gejala_dict) in enumerate(kategori_list):
-    nama_tampil = NAMA_BERSIH.get(nama_kat, nama_kat)
+    nama_tampil = nama_kategori_bersih(nama_kat)
     # label expander harus stabil; jumlah terpilih ditampilkan di dalam body
     sudah = sum(1 for k in gejala_dict if st.session_state.get(k, False))
     with (col_a if i % 2 == 0 else col_b):
